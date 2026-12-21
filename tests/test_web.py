@@ -238,3 +238,31 @@ def test_simulation_status_reflects_pause_resume(tmp_path):
     assert c.get("/api/simulation/status").json() == {"status": "paused"}
     c.post("/api/simulation/resume")
     assert c.get("/api/simulation/status").json() == {"status": "running"}
+
+
+def test_explore_and_profile_show_interaction_counts(tmp_path):
+    from src.db.repository import InteractionRepo
+
+    db_path = str(tmp_path / "test.db")
+    init_db(db_path)
+    poster, viewer = create_random_agent(), create_random_agent()
+    AgentRepo(db_path).save(poster)
+    AgentRepo(db_path).save(viewer)
+    post = Post(
+        id=str(uuid.uuid4()), agent_id=poster.id, topic="t",
+        caption="c", image_path=None, ig_post_id=None,
+        quality_score=0.8,
+        created_at=datetime.now(timezone.utc).isoformat(),
+    )
+    PostRepo(db_path).save(post)
+    repo = InteractionRepo(db_path)
+    repo.save(str(uuid.uuid4()), viewer.id, post.id, "like", None, 0.9)
+    repo.save(str(uuid.uuid4()), viewer.id, post.id, "comment", "좋아요", 0.9)
+    repo.save(str(uuid.uuid4()), viewer.id, post.id, "comment", "또 왔어요", 0.9)
+
+    c = TestClient(create_app(db_path))
+    for url in ("/", f"/agents/{poster.id}"):
+        html = c.get(url).text
+        assert "❤️ 1" in html
+        assert "💬 2" in html
+        assert "—</span>" not in html
