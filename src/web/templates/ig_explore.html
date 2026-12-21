@@ -37,8 +37,8 @@
       </div>
       {% endif %}
       <div class="post-overlay">
-        <span>❤️ —</span>
-        <span>💬 —</span>
+        <span>❤️ {{ likes_by_post.get(p.id, 0) }}</span>
+        <span>💬 {{ comments_by_post.get(p.id, 0) }}</span>
       </div>
     </a>
     {% endfor %}

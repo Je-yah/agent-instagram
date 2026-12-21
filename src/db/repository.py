@@ -1,6 +1,6 @@
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.models import Aesthetic, Agent, Personality, Post
 
@@ -164,7 +164,7 @@ class InteractionRepo:
             conn.execute(
                 "INSERT OR IGNORE INTO interactions VALUES (?,?,?,?,?,?,?)",
                 (interaction_id, from_agent_id, to_post_id, itype,
-                 content, resonance_score, datetime.now(timezone.utc).isoformat()),
+                 content, resonance_score, datetime.now(UTC).isoformat()),
             )
 
     def has_liked(self, from_agent_id: str, to_post_id: str) -> bool:
@@ -195,7 +195,7 @@ class FollowRepo:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT OR IGNORE INTO follows VALUES (?,?,?)",
-                (follower_id, following_id, datetime.now(timezone.utc).isoformat()),
+                (follower_id, following_id, datetime.now(UTC).isoformat()),
             )
 
     def unfollow(self, follower_id: str, following_id: str) -> None:
@@ -230,5 +230,5 @@ class EvolutionRepo:
             conn.execute(
                 "INSERT INTO evolution_log VALUES (?,?,?,?,?,?)",
                 (log_id, agent_id, json.dumps(before), json.dumps(after),
-                 trigger, datetime.now(timezone.utc).isoformat()),
+                 trigger, datetime.now(UTC).isoformat()),
             )

@@ -1,6 +1,6 @@
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.agents.factory import create_random_agent
 from src.db.repository import AgentRepo, FollowRepo, PostRepo
@@ -62,7 +62,7 @@ def test_post_repo_unscored(tmp_db):
     post = Post(
         id=str(uuid.uuid4()), agent_id=agent.id, topic="art",
         caption="hello", image_path=None, ig_post_id=None,
-        quality_score=None, created_at=datetime.now(timezone.utc).isoformat(),
+        quality_score=None, created_at=datetime.now(UTC).isoformat(),
     )
     repo = PostRepo(tmp_db)
     repo.save(post)
@@ -84,7 +84,7 @@ def test_get_recent_posts_returns_limit(tmp_path):
         repo.save(Post(
             id=str(uuid.uuid4()), agent_id=agent.id, topic="t",
             caption=f"c{i}", image_path=None, ig_post_id=None,
-            quality_score=None, created_at=datetime.now(timezone.utc).isoformat(),
+            quality_score=None, created_at=datetime.now(UTC).isoformat(),
         ))
     assert len(repo.get_recent(limit=5)) == 5
 
@@ -99,7 +99,7 @@ def test_get_recent_posts_default_limit(tmp_path):
         repo.save(Post(
             id=str(uuid.uuid4()), agent_id=agent.id, topic="t",
             caption=f"c{i}", image_path=None, ig_post_id=None,
-            quality_score=None, created_at=datetime.now(timezone.utc).isoformat(),
+            quality_score=None, created_at=datetime.now(UTC).isoformat(),
         ))
     assert len(repo.get_recent()) == 50
 
@@ -115,7 +115,7 @@ def test_agent_repo_list_with_counts(tmp_path):
     PostRepo(db_path).save(Post(
         id=str(uuid.uuid4()), agent_id=a1.id, topic="t",
         caption="c", image_path=None, ig_post_id=None,
-        quality_score=None, created_at=datetime.now(timezone.utc).isoformat(),
+        quality_score=None, created_at=datetime.now(UTC).isoformat(),
     ))
     rows = AgentRepo(db_path).list_with_counts()
     target = next(r for r in rows if r["id"] == a1.id)

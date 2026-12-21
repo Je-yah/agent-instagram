@@ -4,7 +4,7 @@ import uuid
 from pathlib import Path
 
 _REPO_ROOT = str(Path(__file__).parent.parent)
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -43,7 +43,7 @@ def test_stats_avg_quality_with_scored_post(tmp_path):
         id=str(uuid.uuid4()), agent_id=agent.id, topic="t",
         caption="c", image_path=None, ig_post_id=None,
         quality_score=0.8,
-        created_at=datetime.now(timezone.utc).isoformat(),
+        created_at=datetime.now(UTC).isoformat(),
     ))
     c = TestClient(create_app(db_path))
     data = c.get("/api/stats").json()
@@ -74,7 +74,7 @@ def test_posts_limit_param(tmp_path):
             id=str(uuid.uuid4()), agent_id=agent.id, topic="t",
             caption="c", image_path=None, ig_post_id=None,
             quality_score=None,
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
         ))
     c = TestClient(create_app(db_path))
     assert len(c.get("/api/posts?limit=5").json()) == 5
@@ -90,7 +90,7 @@ def test_posts_limit_capped_at_500(tmp_path):
             id=str(uuid.uuid4()), agent_id=agent.id, topic="t",
             caption="c", image_path=None, ig_post_id=None,
             quality_score=None,
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
         ))
     c = TestClient(create_app(db_path))
     resp = c.get("/api/posts?limit=1000")
@@ -238,3 +238,31 @@ def test_simulation_status_reflects_pause_resume(tmp_path):
     assert c.get("/api/simulation/status").json() == {"status": "paused"}
     c.post("/api/simulation/resume")
     assert c.get("/api/simulation/status").json() == {"status": "running"}
+
+
+def test_explore_and_profile_show_interaction_counts(tmp_path):
+    from src.db.repository import InteractionRepo
+
+    db_path = str(tmp_path / "test.db")
+    init_db(db_path)
+    poster, viewer = create_random_agent(), create_random_agent()
+    AgentRepo(db_path).save(poster)
+    AgentRepo(db_path).save(viewer)
+    post = Post(
+        id=str(uuid.uuid4()), agent_id=poster.id, topic="t",
+        caption="c", image_path=None, ig_post_id=None,
+        quality_score=0.8,
+        created_at=datetime.now(UTC).isoformat(),
+    )
+    PostRepo(db_path).save(post)
+    repo = InteractionRepo(db_path)
+    repo.save(str(uuid.uuid4()), viewer.id, post.id, "like", None, 0.9)
+    repo.save(str(uuid.uuid4()), viewer.id, post.id, "comment", "좋아요", 0.9)
+    repo.save(str(uuid.uuid4()), viewer.id, post.id, "comment", "또 왔어요", 0.9)
+
+    c = TestClient(create_app(db_path))
+    for url in ("/", f"/agents/{poster.id}"):
+        html = c.get(url).text
+        assert "❤️ 1" in html
+        assert "💬 2" in html
+        assert "—</span>" not in html

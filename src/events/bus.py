@@ -2,7 +2,7 @@ import json
 import sqlite3
 import uuid
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 
@@ -24,7 +24,7 @@ class EventBus:
             conn.execute(
                 "INSERT INTO events (id, type, payload_json, created_at) VALUES (?,?,?,?)",
                 (event_id, event_type, json.dumps(payload),
-                 datetime.now(timezone.utc).isoformat()),
+                 datetime.now(UTC).isoformat()),
             )
         return event_id
 
@@ -40,7 +40,7 @@ class EventBus:
                 ids = [r[0] for r in rows]
                 conn.execute(
                     f"UPDATE events SET processed_at=? WHERE id IN ({','.join('?'*len(ids))})",
-                    [datetime.now(timezone.utc).isoformat(), *ids],
+                    [datetime.now(UTC).isoformat(), *ids],
                 )
         return [Event(id=r[0], type=r[1], payload=json.loads(r[2]), created_at=r[3])
                 for r in rows]

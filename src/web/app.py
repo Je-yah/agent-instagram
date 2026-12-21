@@ -44,6 +44,17 @@ def _get_stats(db_path: str) -> dict:
     }
 
 
+def _interaction_counts(db_path: str) -> tuple[dict, dict]:
+    """포스트별 좋아요·댓글 수. (likes_by_post, comments_by_post)"""
+    with sqlite3.connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT to_post_id, type, COUNT(*) FROM interactions GROUP BY to_post_id, type"
+        ).fetchall()
+    likes = {pid: n for pid, t, n in rows if t == "like"}
+    comments = {pid: n for pid, t, n in rows if t == "comment"}
+    return likes, comments
+
+
 def _agent_card(db_path: str, agent_id: str) -> dict:
     agent = AgentRepo(db_path).get(agent_id)
     if not agent:
@@ -101,9 +112,15 @@ def create_app(db_path: str) -> FastAPI:
             if ag:
                 m["bg"] = _PALETTE_BG.get(ag.aesthetic.palette, _PALETTE_BG["mono"])
         posts = PostRepo(db_path).get_recent(limit=90)
+        likes_by_post, comments_by_post = _interaction_counts(db_path)
         return templates.TemplateResponse(
             request=request, name="ig_explore.html",
-            context={"agents": agent_meta, "posts": posts},
+            context={
+                "agents": agent_meta,
+                "posts": posts,
+                "likes_by_post": likes_by_post,
+                "comments_by_post": comments_by_post,
+            },
         )
 
     @app.get("/agents/{agent_id}", response_class=HTMLResponse)
@@ -112,9 +129,10 @@ def create_app(db_path: str) -> FastAPI:
         if not card:
             raise HTTPException(status_code=404, detail="Agent not found")
         posts = PostRepo(db_path).get_by_agent(agent_id, limit=99)
+        _, comments_by_post = _interaction_counts(db_path)
         return templates.TemplateResponse(
             request=request, name="ig_profile.html",
-            context={**card, "posts": posts},
+            context={**card, "posts": posts, "comments_by_post": comments_by_post},
         )
 
     @app.get("/images/{post_id}")

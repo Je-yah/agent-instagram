@@ -62,7 +62,7 @@ def run_simulation(
 
     def tick():
         if _pause_file.exists():
-            print(f"[tick] 일시정지 상태. /api/simulation/resume 으로 재개하세요.")
+            print("[tick] 일시정지 상태. /api/simulation/resume 으로 재개하세요.")
             return
         agent_repo = AgentRepo(db_path)
         agents = agent_repo.list_all()
@@ -79,7 +79,7 @@ def run_simulation(
             print(f"[bridge] Instagram 게시: {n}건")
 
     if _pause_file.exists():
-        print(f"시뮬레이션 일시정지 상태입니다. /api/simulation/resume 으로 재개하세요.")
+        print("시뮬레이션 일시정지 상태입니다. /api/simulation/resume 으로 재개하세요.")
     print(f"시뮬레이션 시작: {n_agents}명 에이전트, {interval_seconds}초 간격"
           + (f", 최대 {max_ticks}틱" if max_ticks else ""))
     tick()
