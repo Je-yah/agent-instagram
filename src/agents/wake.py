@@ -1,7 +1,7 @@
 import math
 import random
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import anthropic
 import openai
@@ -22,7 +22,7 @@ def should_post(agent: Agent, last_post_time: str | None) -> bool:
     if last_post_time is None:
         return True
     elapsed_hours = (
-        datetime.now(timezone.utc) - datetime.fromisoformat(last_post_time)
+        datetime.now(UTC) - datetime.fromisoformat(last_post_time)
     ).total_seconds() / 3600
     rate = agent.post_freq / 24
     prob = 1 - math.exp(-rate * elapsed_hours)

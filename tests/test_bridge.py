@@ -1,6 +1,6 @@
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -22,7 +22,7 @@ def db_with_posts(tmp_path):
             id=str(uuid.uuid4()), agent_id=agent.id, topic="art",
             caption=f"Post {i} 🤖 AI agent", image_path=f"images/{i}.png",
             ig_post_id=None, quality_score=None,
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
         )
         for i in range(3)
     ]
@@ -86,7 +86,7 @@ def test_bridge_tick_appends_ai_agent_marker_if_missing(tmp_path):
         id=str(uuid.uuid4()), agent_id=agent.id, topic="art",
         caption="No marker here",  # 마커 없는 캡션
         image_path="images/0.png", ig_post_id=None, quality_score=None,
-        created_at=datetime.now(timezone.utc).isoformat(),
+        created_at=datetime.now(UTC).isoformat(),
     )
     PostRepo(db_path).save(post)
 

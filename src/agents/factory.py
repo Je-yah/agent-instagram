@@ -1,6 +1,6 @@
 import random
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.models import Aesthetic, Agent, Personality
 
@@ -32,5 +32,5 @@ def create_random_agent() -> Agent:
         ),
         caption_style=random.choice(CAPTION_STYLES),
         post_freq=round(random.uniform(0.3, 3.0), 2),
-        created_at=datetime.now(timezone.utc).isoformat(),
+        created_at=datetime.now(UTC).isoformat(),
     )

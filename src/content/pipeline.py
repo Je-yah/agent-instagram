@@ -1,6 +1,6 @@
 import random
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import anthropic
 import openai
@@ -38,7 +38,7 @@ def create_post(
         image_path=image_path,
         ig_post_id=None,
         quality_score=None,
-        created_at=datetime.now(timezone.utc).isoformat(),
+        created_at=datetime.now(UTC).isoformat(),
     )
     PostRepo(db_path).save(post)
     EventBus(db_path).publish("PostCreated", {"post_id": post.id, "agent_id": agent.id})
